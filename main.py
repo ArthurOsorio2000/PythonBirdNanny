@@ -3,12 +3,15 @@ import random
 from playsound3 import playsound
 from threading import Thread, Timer, Event
 
+
 # storage for audio clips
 quakerVid1 = []
 
 # ----------------------------- Main ----------------------------- #
 
 ## figure out how to stop all audio manually
+
+## setting - if a loud noise is detected, stop automatically
 
 def main():
     ##### initialize sounds in lists here
@@ -29,15 +32,18 @@ def main_menu():
         case 1:
             menu_random_bird_sounds()
         case 2:
-            print ("not done yet")
+            print("uh oh. this is either gonna take 10 hours or however long it'll take you to press ctrl+c")
+            menu_play_podcast()
         case _:
             print("you're done")
     main_menu()
-0
 
 def menu_random_bird_sounds():
     inputTime = int(input("how long would you like to play random bird sounds for? (seconds): "))
     play_random_bird_sounds(quakerVid1, inputTime)
+
+def menu_play_podcast():
+    playsound("https://www.youtube.com/watch?v=91wX0NRjJqg")
 
 # ----------------------------- Methods ----------------------------- #
 def play_random_bird_sounds(inputList: str, seconds: int) -> None:
