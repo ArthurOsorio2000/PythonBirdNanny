@@ -77,12 +77,13 @@ def play_random_bird_sounds(inputList: str, seconds: int) -> None:
 
     timer = Timer(seconds, stop_current_sound, args=(event,))
     bird_sounds = Thread(target = bird_sound_player, args=(current_sound, inputList, event,))
-    user_input = Thread(target = take_user_input(current_sound))
+    # user_input = Thread(target = take_user_input(current_sound))
     timer.start()
     bird_sounds.start()
-    user_input.start()
+    # user_input.start()
 
-    user_input.join()
+    timer.join()
+
     thread_running = False
     event.set()
 
@@ -111,10 +112,11 @@ def bird_sound_player(self, inputList: list, event: Event) -> None:
         chosen_audio = inputList[random.randint(0, len(inputList) - 1)]
         print(chosen_audio)
         #you need to push to sound out of the thread somehow - or instantiate it before the thread
-        with self.lock:
-            insertsound = playsound(chosen_audio)
-            self.setsound(insertsound)
-        time.sleep(random.randint(1, 5))
+        insertsound = playsound(chosen_audio)
+        self.setsound(insertsound)
+        wait_time = random.randint(5, 30)
+        print(f"waiting for {wait_time} seconds")
+        time.sleep(wait_time)
 
 def stop_current_sound(event: Event) -> None:
     # global currentSound
@@ -123,10 +125,10 @@ def stop_current_sound(event: Event) -> None:
 
 def take_user_input(self):
     global current_sound
-    # user_input = input("Type user input: ")
-    # with self.lock:
-    #     self.getsound().stop()
-    # print("the input user is: ", user_input)
+    user_input = input("Type user input: ")
+
+    self.getsound().stop()
+    print("the input user is: ", user_input)
 
 
 # ----------------------------- Run Main ----------------------------- #
