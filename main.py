@@ -2,22 +2,11 @@ import os, time
 import random
 from playsound3 import playsound
 from threading import *
+import signal
 
 thread_running = True
 # storage for audio clips
 quakerVid1 = []
-
-class CurrentAudio:
-    def __init__(self):
-        self.sound = None
-        self.lock = Lock()
-
-
-    def setsound(self, sound):
-        self.sound = sound
-
-    def getsound(self):
-        return self.sound
 
 # ----------------------------- Main ----------------------------- #
 
@@ -61,8 +50,6 @@ def menu_play_podcast():
 def play_random_bird_sounds(inputList: str, seconds: int) -> None:
     event = Event() #<-- event synchronizer
     global thread_running
-    current_sound = CurrentAudio()
-
     thread_running = True
 
     ###############----------------this works for some reason-----------------#####################
@@ -76,19 +63,20 @@ def play_random_bird_sounds(inputList: str, seconds: int) -> None:
     #affected until after all threads are closed?
 
     timer = Timer(seconds, stop_current_sound, args=(event,))
-    bird_sounds = Thread(target = bird_sound_player, args=(current_sound, inputList, event,))
-    # user_input = Thread(target = take_user_input(current_sound))
+    bird_sounds = Thread(target = bird_sound_player, args=(inputList, event,))
+    user_input = Thread(target = take_user_input, args = (event,))
     timer.start()
     bird_sounds.start()
-    # user_input.start()
 
-    timer.join()
+    user_input.start()
+    user_input.join()
 
     thread_running = False
+    bird_sounds.join()
     event.set()
 
     # stop once a timer runs out.
-    print("done")
+    print("Returning to Main Menu...")
 
 # ----------------------------- Toolbox ----------------------------- #
 
@@ -97,39 +85,29 @@ def import_sounds (filePath: str, inputList: list) -> None:
         if entry.is_file():
             inputList.append(entry)
 
-
 current_sound = None
 
-# I realise now that to make these methods work and share data among a class
-# they all need to be inside the class.
-
-# I'm going to bed
-
-def bird_sound_player(self, inputList: list, event: Event) -> None:
+def bird_sound_player(inputList: list, event: Event) -> None:
     global current_sound
     global thread_running
-    while(thread_running and not event.is_set()):
+    while(not event.is_set()):
         chosen_audio = inputList[random.randint(0, len(inputList) - 1)]
-        print(chosen_audio)
+        print(f"playing: {chosen_audio}")
         #you need to push to sound out of the thread somehow - or instantiate it before the thread
-        insertsound = playsound(chosen_audio)
-        self.setsound(insertsound)
+        playsound(chosen_audio)
         wait_time = random.randint(5, 30)
-        print(f"waiting for {wait_time} seconds")
-        time.sleep(wait_time)
+        event.wait(wait_time)
+        if(not event.is_set()):
+            print(f"waiting for {wait_time} seconds")
 
 def stop_current_sound(event: Event) -> None:
-    # global currentSound
-    # currentSound.stop
     event.set()
+    print("Audio queued to end via timer.")
 
-def take_user_input(self):
-    global current_sound
-    user_input = input("Type user input: ")
-
-    self.getsound().stop()
-    print("the input user is: ", user_input)
-
+def take_user_input(event: Event) -> None:
+    user_input = input("Enter anything to end current audio: ")
+    event.set()
+    print("Audio queued to end via user input: ", user_input)
 
 # ----------------------------- Run Main ----------------------------- #
 
